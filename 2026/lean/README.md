@@ -1,5 +1,6 @@
-# how to run lean
-to run "basic" `Main.lean`, execute:  
+# Advent of Code 2026 in Lean
+
+From `2026/lean/`, build and run the puzzle runner:
 ```sh
-lake exe hello
+lake exe aoc
 ```

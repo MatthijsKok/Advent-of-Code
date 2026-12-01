@@ -1,7 +1,12 @@
 name = "advent-of-code-2026"
 version = "0.1.0"
-defaultTargets = ["hello"]
+defaultTargets = ["aoc"]
+srcDir = "src"
 
 [[lean_exe]]
-name = "hello"
+name = "aoc"
 root = "Main"
+
+[[lean_lib]]
+name = "Days"
+roots = ["Day01.Solution"]
