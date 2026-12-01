@@ -10,10 +10,12 @@ t1 = time.perf_counter_ns()
 
 ids = [int(line) for line in input.split()]
 
-part01 = math.prod(el for (el, _) in Counter(ids).most_common(3))
+bag = [id for (id, _) in Counter(ids).most_common()]
+
+part01 = math.prod(bag[:3])
 print(f"Part 1: {part01}")
 
-part02 = 0
+part02 = math.prod(bag[-3:])
 print(f"Part 2: {part02}")
 
 t2 = time.perf_counter_ns()
