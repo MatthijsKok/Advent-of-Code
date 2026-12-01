@@ -4,3 +4,6 @@
 # Rust
 target/
 2025/rust/.z3-trace
+
+# Lean
+.lake/
