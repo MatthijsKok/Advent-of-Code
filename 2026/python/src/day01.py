@@ -1,4 +1,6 @@
+import math
 import time
+from collections import Counter
 from pathlib import Path
 
 input_file = Path(__file__).parent / "day01_input.txt"
@@ -6,7 +8,9 @@ input = input_file.read_text()
 
 t1 = time.perf_counter_ns()
 
-part01 = 0
+ids = [int(line) for line in input.split()]
+
+part01 = math.prod(el for (el, _) in Counter(ids).most_common(3))
 print(f"Part 1: {part01}")
 
 part02 = 0
