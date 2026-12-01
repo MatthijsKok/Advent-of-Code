@@ -1,7 +1,12 @@
 name = "advent-of-code-2026"
 version = "0.1.0"
-defaultTargets = ["aoc"]
+defaultTargets = ["aoc", "Days"]
 srcDir = "src"
+builtinLint = true
+
+[leanOptions]
+linter.all = true
+linter.missingDocs = false
 
 [[lean_exe]]
 name = "aoc"
