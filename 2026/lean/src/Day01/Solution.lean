@@ -12,12 +12,13 @@ def solvePart1 {Ids : Type} [ForIn Id Ids Nat] (ids : Ids) : Nat := Id.run do
   let ranked := (buildBag ids).mergeSort (fun a b => a.2 >= b.2)
   return ((ranked.take 3).map Prod.fst).prod
 
-def solvePart2 (_input : String) : Nat :=
-  0  -- TODO: Implement part 2.
+def solvePart2 {Ids : Type} [ForIn Id Ids Nat] (ids : Ids) : Nat := Id.run do
+  let ranked := (buildBag ids).mergeSort (fun a b => a.2 <= b.2)
+  return ((ranked.take 3).map Prod.fst).prod
 
 def solution : Nat × Nat :=
   let input := include_str "input.txt"
   let ids := input.lines.map (fun line => line.toNat!)
-  (solvePart1 ids, solvePart2 input)
+  (solvePart1 ids, solvePart2 ids)
 
 end Day01
