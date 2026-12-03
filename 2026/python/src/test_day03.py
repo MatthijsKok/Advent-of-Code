@@ -115,5 +115,86 @@ def test_part1_examples(map, count):
 
 
 def test_part2_solution(day03_input: str):
-    # TODO: real answer unknown
-    assert solve_part2(day03_input) == 0
+    assert solve_part2(day03_input) == 1907
+
+
+@pytest.mark.parametrize(
+    "map",
+    [
+        """
+        #...#
+        .....
+        .....
+        .....
+        #...#""",
+        """
+        .#...
+        ....#
+        .....
+        #....
+        ...#.""",
+        """
+        ..#..
+        .....
+        #...#
+        .....
+        ..#..""",
+        """
+        ....#..
+        .......
+        #......
+        .......
+        ......#
+        .......
+        ..#....""",
+    ],
+)
+def test_part2_examples_with_one(map):
+    assert solve_part2(map) == 1
+
+
+@pytest.mark.parametrize(
+    "map",
+    [
+        """
+        #..#..#
+        .......
+        .......
+        #..#..#
+        .......
+        .......
+        #..#..#""",
+        """
+        ..#....
+        ....#..
+        .#....#
+        ...#...
+        #....#.
+        ..#....
+        ....#..""",
+    ],
+)
+def test_part2_examples_with_six(map):
+    assert solve_part2(map) == 6
+
+
+def test_part2_examples_5():
+    map = """
+    #.###
+    .##.#
+    ##.##
+    .#.#.
+    .##.#"""
+    assert solve_part2(map) == 5
+
+
+def test_part2_examples_196():
+    map = """
+    #######
+    #######
+    #######
+    #######
+    #######
+    #######
+    #######"""
+    assert solve_part2(map) == 196

@@ -27,7 +27,21 @@ def solve_part1(map: str) -> int:
 
 
 def solve_part2(map: str) -> int:
-    return 0
+    count = 0
+    map_rows: list[str] = map.split()
+    map_dim_size = len(map_rows[0])
+    for row_idx in range(map_dim_size):
+        for point_idx in range(map_dim_size):
+            for size in range(1, map_dim_size - max(row_idx, point_idx)):
+                for rot in range(size):
+                    if (
+                        map_rows[row_idx][point_idx + rot] == "#"
+                        and map_rows[row_idx + rot][point_idx + size] == "#"
+                        and map_rows[row_idx + size - rot][point_idx] == "#"
+                        and map_rows[row_idx + size][point_idx + size - rot] == "#"
+                    ):
+                        count += 1
+    return count
 
 
 part01 = solve_part1(input_str)
