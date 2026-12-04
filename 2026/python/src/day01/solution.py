@@ -3,7 +3,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-input_file = Path(__file__).parent / "day01_input.txt"
+input_file = Path(__file__).parent / "input.txt"
 input = input_file.read_text()
 
 t1 = time.perf_counter_ns()

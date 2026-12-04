@@ -1,7 +1,7 @@
 import time
 from pathlib import Path
 
-input_file = Path(__file__).parent / "day02_input.txt"
+input_file = Path(__file__).parent / "input.txt"
 input_str = input_file.read_text()
 
 t1 = time.perf_counter_ns()

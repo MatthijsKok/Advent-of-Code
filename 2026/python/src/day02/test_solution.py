@@ -2,12 +2,12 @@ from pathlib import Path
 
 import pytest
 
-from day02 import part2_sort_program, solve_part1, solve_part2
+from .solution import part2_sort_program, solve_part1, solve_part2
 
 
 @pytest.fixture(scope="module")
 def day02_input() -> str:
-    return Path(__file__).parent.joinpath("day02_input.txt").read_text()
+    return Path(__file__).parent.joinpath("input.txt").read_text()
 
 
 ### PART 1 ###
