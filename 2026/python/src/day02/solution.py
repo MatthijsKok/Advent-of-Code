@@ -15,28 +15,17 @@ def solve_part1(program: str) -> int:
     pos = 0
     prev = 0
     for idx in program_indexes:
-        cycle_start = pos // PATTERN_LEN * PATTERN_LEN
-        if prev >= idx:
-            cycle_start += PATTERN_LEN
-        pos = cycle_start + idx
+        if idx <= prev:
+            pos += 1
         prev = idx
-    return pos
+    return pos * PATTERN_LEN + prev
 
 
 def solve_part2(program: str) -> int:
-    program = part2_sort_program(program)
-    return solve_part1(program)
-
-
-def part2_sort_program(program: str) -> str:
-    pattern_rev = PATTERN[::-1]  # vbgyor
-    sort_order = pattern_rev[-1:] + pattern_rev[:-1]  # rvbgyo
-
-    # Python docs "Decorate-Sort-Undecorate"
-    # https://docs.python.org/3/howto/sorting.html#decorate-sort-undecorate
-    decorated = [(sort_order.index(c), c) for c in program]
-    decorated.sort()
-    return "".join([c for (_, c) in decorated])
+    sort_order = PATTERN[0] + PATTERN[:0:-1]  # rvbgyo
+    unique_colors = set(program)
+    color_offsets = [sort_order.index(c) for c in unique_colors]
+    return len(program) * PATTERN_LEN - max(color_offsets, default=0)
 
 
 part01 = solve_part1(input_str)
