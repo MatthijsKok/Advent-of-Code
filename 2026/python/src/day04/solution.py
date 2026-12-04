@@ -6,41 +6,33 @@ input_str = input_file.read_text()
 
 t1 = time.perf_counter_ns()
 
-PATTERN = "roygbv"
 
-
-def _does_pattern_match_input(pattern: str, input: str) -> bool:
-    pattern_len = len(pattern)
-    if len(input) < pattern_len:
-        return False
-    for i, c in enumerate(input):
-        if c == "?":
+def _does_barcode_fit_pattern_length(barcode: str, pattern_length: int) -> bool:
+    # if cost == len(barcode):
+    #     return True
+    pattern = list(barcode[:pattern_length])
+    for i, color in enumerate(barcode):
+        if color == "?":
             continue
-        if c != pattern[i % pattern_len]:
+        slot = i % pattern_length
+        if pattern[slot] == "?":
+            pattern[slot] = color
+        elif pattern[slot] != color:
             return False
     return True
 
 
 def _find_barcode_cost(barcode: str) -> int:
     cost = 1
-    while cost < len(barcode):
-        pattern = barcode[:cost]
-        if "?" in pattern:
-            ...
-        else:
-            if _does_pattern_match_input(pattern, barcode):
-                return cost
+    while not _does_barcode_fit_pattern_length(barcode, cost):
         cost += 1
     return cost
+
 
 def solve_part1(barcodes_text: str) -> int:
     total = 0
     for barcode in barcodes_text.split():
-        pattern_size = 1
-        # TODO ? in pattern
-        if _does_pattern_match_input(barcode[:pattern_size], barcode):
-            total += pattern_size
-            continue
+        total += _find_barcode_cost(barcode)
     return total
 
 

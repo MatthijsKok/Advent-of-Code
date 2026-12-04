@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from .solution import _does_pattern_match_input, solve_part1, solve_part2
+from .solution import solve_part1, solve_part2
 
 
 @pytest.fixture(scope="module")
@@ -10,43 +10,13 @@ def input_text() -> str:
     return Path(__file__).parent.joinpath("input.txt").read_text()
 
 
-@pytest.mark.parametrize(
-    ("pattern", "input"),
-    [
-        ("rgb", "rgbrgbrgbr"),
-        ("rgbrgbrgbr", "rgbrgbrgbr"),
-        ("vr", "?rv"),
-        ("ovyvo", "o??v???y"),
-        ("bvbg", "??bg?v??"),
-        ("b", "??b?????"),
-        ("r", "???"),
-        ("g", "???"),
-    ],
-)
-def test_pattern_matches_input(pattern, input):
-    assert _does_pattern_match_input(pattern, input)
-
-
-@pytest.mark.parametrize(
-    ("pattern", "input"),
-    [
-        ("rg", "rgbrgbrgbr"),
-        ("rgbrgbrgbrgbrgbrgbrgbrgb", "rgbrgbrgbr"),
-        ("gbr", "rgbrgbrgbr"),
-    ],
-)
-def test_pattern_does_not_match_input(pattern, input):
-    assert not _does_pattern_match_input(pattern, input)
-
-
 ### PART 1 ###
 
 
 def test_part1_solution(input_text: str):
-    assert solve_part1(input_text) == 0
+    assert solve_part1(input_text) == 7960
 
 
-@pytest.mark.skip
 @pytest.mark.parametrize(
     ("example", "answer"),
     [
