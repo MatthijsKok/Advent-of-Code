@@ -8,10 +8,9 @@ t1 = time.perf_counter_ns()
 
 
 def _does_barcode_fit_pattern_length(barcode: str, pattern_length: int) -> bool:
-    # if cost == len(barcode):
-    #     return True
     pattern = list(barcode[:pattern_length])
-    for i, color in enumerate(barcode):
+    for i in range(pattern_length, len(barcode)):
+        color = barcode[i]
         if color == "?":
             continue
         slot = i % pattern_length
@@ -36,8 +35,9 @@ def solve_part1(barcodes_text: str) -> int:
     return total
 
 
-def solve_part2(program: str) -> int:
-    return 0
+def solve_part2(barcodes_text: str) -> int:
+    giga_barcode = "".join(barcodes_text.split())
+    return _find_barcode_cost(giga_barcode)
 
 
 part01 = solve_part1(input_str)

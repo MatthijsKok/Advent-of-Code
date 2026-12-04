@@ -36,18 +36,9 @@ def test_part1_examples(example, answer):
 
 
 def test_part2_solution(input_text: str):
-    assert solve_part2(input_text) == 0
+    assert solve_part2(input_text) == 1681
 
 
-@pytest.mark.skip
-@pytest.mark.parametrize(
-    ("example", "answer"),
-    [
-        ("rybryb", 32),
-        ("vrvbvg", 33),
-        ("groovyyoyo", 55),
-        ("roygbvroygbvroygbv", 103),
-    ],
-)
-def test_part2_examples(example, answer):
-    assert solve_part2(example) == answer
+def test_part2_example():
+    example = "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"
+    assert solve_part2(example) == 16
