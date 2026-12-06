@@ -71,7 +71,23 @@ def solve_part1(program: str) -> int:
 
 
 def solve_part2(program: str) -> int:
-    return 0
+    max_digits = 4
+    parsed_buttons = [_parse_button(b) for b in program.split()]
+    reached_screens = {"0"}
+    new_screens = {"0"}
+    while len(new_screens) > 0:
+        screens_next: set[str] = set()
+        for screen in new_screens:
+            for button_press in parsed_buttons:
+                result_screen = button_press(screen)
+                if (
+                    len(result_screen) <= max_digits
+                    and result_screen not in reached_screens
+                ):
+                    reached_screens.add(result_screen)
+                    screens_next.add(result_screen)
+        new_screens = screens_next
+    return sum(int(s) for s in reached_screens)
 
 
 part01 = solve_part1(input_str)

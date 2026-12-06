@@ -32,14 +32,14 @@ def test_part1_examples(example, answer):
 
 
 def test_part2_solution(input_text: str):
-    assert solve_part2(input_text) == 0
+    assert solve_part2(input_text) == 41730060
 
 
 @pytest.mark.parametrize(
     ("example", "answer"),
     [
-        ("abc", 0),
-        ("xyz", 0),
+        ("[9] [*9] [/2] [1->9] [oct] [bksp]", 35332647),
+        # ("xyz", 0),
     ],
 )
 def test_part2_examples(example, answer):
