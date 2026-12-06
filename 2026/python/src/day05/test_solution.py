@@ -14,7 +14,7 @@ def input_text() -> str:
 
 
 def test_part1_solution(input_text: str):
-    assert solve_part1(input_text) == 0
+    assert solve_part1(input_text) == 16122
 
 
 @pytest.mark.parametrize(
