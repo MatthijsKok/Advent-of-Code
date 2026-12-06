@@ -4,11 +4,6 @@ from functools import partial
 from itertools import product
 from pathlib import Path
 
-input_file = Path(__file__).parent / "input.txt"
-input_str = input_file.read_text()
-
-t1 = time.perf_counter_ns()
-
 
 def _press_normal(screen: str, pressed: int) -> str:
     if screen == "0":
@@ -87,15 +82,25 @@ def solve_part2(program: str) -> int:
                     reached_screens.add(result_screen)
                     screens_next.add(result_screen)
         new_screens = screens_next
-    return sum(int(s) for s in reached_screens)
+    return sum({int(s) for s in reached_screens})
 
 
-part01 = solve_part1(input_str)
-part02 = solve_part2(input_str)
+def main() -> None:
+    input_file = Path(__file__).parent / "input.txt"
+    input_str = input_file.read_text()
 
-t2 = time.perf_counter_ns()
+    t1 = time.perf_counter_ns()
 
-print(f"Part 1: {part01}")
-print(f"Part 2: {part02}")
+    part01 = solve_part1(input_str)
+    part02 = solve_part2(input_str)
 
-print(f"Time: {(t2 - t1) / 1_000_000:.3f}ms")
+    t2 = time.perf_counter_ns()
+
+    print(f"Part 1: {part01}")
+    print(f"Part 2: {part02}")
+
+    print(f"Time: {(t2 - t1) / 1_000_000:.3f}ms")
+
+
+if __name__ == "__main__":
+    main()
