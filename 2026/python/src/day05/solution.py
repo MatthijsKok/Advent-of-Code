@@ -1,7 +1,6 @@
 import time
 from collections.abc import Callable
 from functools import partial
-from itertools import product
 from pathlib import Path
 
 
@@ -53,41 +52,44 @@ def _parse_button(button: str) -> Callable[[str], str]:
             raise ValueError(f"unknown button: {button}")
 
 
-def solve_part1(program: str) -> int:
-    parsed_buttons = [_parse_button(b) for b in program.split()]
-    # print(parsed_buttons)
+def _reachable_screens_sum(
+    buttons: list[Callable[[str], str]],
+    *,
+    max_presses: int | None = None,
+    max_screen_size: int | None = None,
+) -> int:
+    pressed_count = 0
     reached_screens = {"0"}
     new_screens = {"0"}
-    for _ in range(3):
+    while len(new_screens) > 0 and (max_presses is None or pressed_count < max_presses):
+        pressed_count += 1
         screens_next: set[str] = set()
         for screen in new_screens:
-            for button_press in parsed_buttons:
+            for button_press in buttons:
                 result_screen = button_press(screen)
-                if result_screen not in reached_screens:
-                    reached_screens.add(result_screen)
-                    screens_next.add(result_screen)
+                # if (
+                #     max_screen_size is None or len(result_screen) <= max_screen_size
+                # ) and result_screen not in reached_screens:
+                #     reached_screens.add(result_screen)
+                #     screens_next.add(result_screen)
+                if result_screen in reached_screens:
+                    continue
+                if max_screen_size is not None and len(result_screen) > max_screen_size:
+                    continue
+                reached_screens.add(result_screen)
+                screens_next.add(result_screen)
         new_screens = screens_next
     return sum({int(s) for s in reached_screens})
+
+
+def solve_part1(program: str) -> int:
+    parsed_buttons = [_parse_button(b) for b in program.split()]
+    return _reachable_screens_sum(parsed_buttons, max_presses=3)
 
 
 def solve_part2(program: str) -> int:
-    max_digits = 4
     parsed_buttons = [_parse_button(b) for b in program.split()]
-    reached_screens = {"0"}
-    new_screens = {"0"}
-    while len(new_screens) > 0:
-        screens_next: set[str] = set()
-        for screen in new_screens:
-            for button_press in parsed_buttons:
-                result_screen = button_press(screen)
-                if (
-                    len(result_screen) <= max_digits
-                    and result_screen not in reached_screens
-                ):
-                    reached_screens.add(result_screen)
-                    screens_next.add(result_screen)
-        new_screens = screens_next
-    return sum({int(s) for s in reached_screens})
+    return _reachable_screens_sum(parsed_buttons, max_screen_size=4)
 
 
 def main() -> None:
