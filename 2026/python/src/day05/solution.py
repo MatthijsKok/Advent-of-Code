@@ -5,18 +5,18 @@ from itertools import product
 from pathlib import Path
 
 
-def _press_normal(screen: str, pressed: int) -> str:
+def _press_normal(screen: str, pressed: str) -> str:
     if screen == "0":
-        return str(pressed)
-    return screen + str(pressed)
+        return pressed
+    return screen + pressed
 
 
-def _press_mult(screen: str, pressed: int) -> str:
-    return str(int(screen) * pressed)
+def _press_mult(screen: str, pressed: str) -> str:
+    return str(int(screen) * int(pressed))
 
 
-def _press_div(screen: str, pressed: int) -> str:
-    return str(int(screen) // pressed)
+def _press_div(screen: str, pressed: str) -> str:
+    return str(int(screen) // int(pressed))
 
 
 def _press_replace(screen: str, pressed: tuple[str, str]) -> str:
@@ -41,14 +41,14 @@ def _parse_button(button: str) -> Callable[[str], str]:
         case "bksp":
             return _press_bksp
         case _ if button.startswith("*"):
-            return partial(_press_mult, pressed=int(button[1:]))
+            return partial(_press_mult, pressed=button[1:])
         case _ if button.startswith("/"):
-            return partial(_press_div, pressed=int(button[1:]))
+            return partial(_press_div, pressed=button[1:])
         case _ if "->" in button:
             old, new = button.split("->", maxsplit=1)
             return partial(_press_replace, pressed=(old, new))
         case _ if button.isdecimal():
-            return partial(_press_normal, pressed=int(button))
+            return partial(_press_normal, pressed=button)
         case _:
             raise ValueError(f"unknown button: {button}")
 
@@ -56,13 +56,18 @@ def _parse_button(button: str) -> Callable[[str], str]:
 def solve_part1(program: str) -> int:
     parsed_buttons = [_parse_button(b) for b in program.split()]
     # print(parsed_buttons)
-    reachable_numbers: set[int] = set()
-    for button_combination in product(parsed_buttons, repeat=3):
-        screen = "0"
-        for button_press in button_combination:
-            screen = button_press(screen)
-        reachable_numbers.add(int(screen))
-    return sum(reachable_numbers)
+    reached_screens = {"0"}
+    new_screens = {"0"}
+    for _ in range(3):
+        screens_next: set[str] = set()
+        for screen in new_screens:
+            for button_press in parsed_buttons:
+                result_screen = button_press(screen)
+                if result_screen not in reached_screens:
+                    reached_screens.add(result_screen)
+                    screens_next.add(result_screen)
+        new_screens = screens_next
+    return sum({int(s) for s in reached_screens})
 
 
 def solve_part2(program: str) -> int:
