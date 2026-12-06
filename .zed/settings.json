@@ -15,6 +15,12 @@
         "!basedpyright",
         "...",
       ],
+      "format_on_save": "on",
+      "formatter": "language_server",
+      "code_actions_on_format": {
+        "source.organizeImports.ruff": true,
+        // "source.fixAll.ruff": true
+      },
     },
   },
 }

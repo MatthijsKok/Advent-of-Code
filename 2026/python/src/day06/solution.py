@@ -92,8 +92,96 @@ def solve_part1(program: str) -> int:
     return last_node
 
 
-def solve_part2(program: str) -> int:
-    return 0
+def solve_part2(program: str) -> str:
+    neighbours_lookup = _parse_input(program)
+    known_coords = [
+        (1, (47, 30)),
+        (2, (29, 59)),
+        (3, (56, 35)),
+    ]
+    target_id = 2026
+    # 1. calc distance to known points
+    # 2. solve target coords
+    # ORRR
+    # 1. walk FROM target_id, remember distance.
+    # 2. when you see a known_coord, store the distance
+    # 3. solve when you have all distances to known coords
+
+    visited: set[int] = {target_id}
+    queue = deque([target_id])
+
+    node_distances: dict[int, int] = {2026: 0}
+    wanted_light_ids = {id for id, coords in known_coords}
+
+    # while queue:
+    while queue and wanted_light_ids:
+        # if len(queue) < 10:  # very useful debug to see that last steps are correct!
+        #     print(queue)
+        node = queue.popleft()
+        current_distance = node_distances[node]
+        for n in neighbours_lookup[node]:
+            if n not in visited:
+                visited.add(n)
+                queue.append(n)
+                wanted_light_ids.discard(n)
+                if node_distances.get(n, None) is not None:
+                    raise ValueError("some ting wong")
+                node_distances[n] = current_distance + 1
+                # => Only need to do this for known coords
+                # if n in known_light_ids:
+                #     node_distances[n] = current_distance + 1
+                # WRONG! otherwise don't known distance halfway
+    # print(node_distances)
+    for id, coord in known_coords:
+        print(f"target: {target_id} is {node_distances[id]} from id {id} at {coord}")
+    # print(node_distances[1])
+    # print(node_distances[2])
+    # print(node_distances[3])
+
+    # TODO: work out by hand
+    # (x - x1)^2 + (y - y1)^2 = r1^2
+    # (x - x2)^2 + (y - y2)^2 = r2^2
+    # (x - x3)^2 + (y - y3)^2 = r3^2
+    x1, y1 = known_coords[0][1]
+    r1 = node_distances[known_coords[0][0]]
+    x2, y2 = known_coords[1][1]
+    r2 = node_distances[known_coords[1][0]]
+    x3, y3 = known_coords[2][1]
+    r3 = node_distances[known_coords[2][0]]
+
+    # A = 2(x_1 - x_2)
+    # B = 2(y_1 - y_2)
+    # C = r_2^2 - r_1^2 - x_2^2 + x_1^2 - y_2^2 + y_1^2
+    # D = 2(x_2 - x_3)
+    # E = 2(y_2 - y_3)
+    # F = r_3^2 - r_2^2 - x_3^2 + x_2^2 - y_3^2 + y_2^2
+
+    #     c_A = 2 * (x2 - x1)
+    #     c_B = 2 * (y2 - y1)
+    #     c_C = r1**2 - r2**2 - x1**2 + x2**2 - y1**2 + y2**2
+    #     c_D = 2 * (x3 - x2)
+    #     c_E = 2 * (y3 - y2)
+    #     c_F = r2**2 - r3**2 - x2**2 + x3**2 - y2**2 + y3**2
+    #
+    #     x = (c_C * c_E - c_F * c_B) / (c_A * c_E - c_B * c_D)
+    #     y = (c_A * c_F - c_C * c_D) / (c_A * c_E - c_B * c_D)
+
+    x = (
+        (r1**2 - r2**2 - x1**2 + x2**2 - y1**2 + y2**2) * (2 * (y3 - y2))
+        - (r2**2 - r3**2 - x2**2 + x3**2 - y2**2 + y3**2) * (2 * (y2 - y1))
+    ) / ((2 * (x2 - x1)) * (2 * (y3 - y2)) - (2 * (y2 - y1)) * (2 * (x3 - x2)))
+    y = (
+        (2 * (x2 - x1)) * (r2**2 - r3**2 - x2**2 + x3**2 - y2**2 + y3**2)
+        - (r1**2 - r2**2 - x1**2 + x2**2 - y1**2 + y2**2) * (2 * (x3 - x2))
+    ) / ((2 * (x2 - x1)) * (2 * (y3 - y2)) - (2 * (y2 - y1)) * (2 * (x3 - x2)))
+
+    final_coord = f"{x},{y}"
+
+    # fuck.. this is not euclidian..... it is a grid with 1 distances....
+    # FUCCKKK
+
+    # wrong!
+    return final_coord
 
 
 part01 = solve_part1(input_str)
