@@ -1,55 +1,26 @@
 import time
 from collections.abc import Callable
-from functools import partial
 from pathlib import Path
-
-
-def _press_normal(screen: str, pressed: str) -> str:
-    if screen == "0":
-        return pressed
-    return screen + pressed
-
-
-def _press_mult(screen: str, pressed: str) -> str:
-    return str(int(screen) * int(pressed))
-
-
-def _press_div(screen: str, pressed: str) -> str:
-    return str(int(screen) // int(pressed))
-
-
-def _press_replace(screen: str, pressed: tuple[str, str]) -> str:
-    return screen.replace(pressed[0], pressed[1])
-
-
-def _press_oct(screen: str) -> str:
-    return oct(int(screen)).removeprefix("0o")
-
-
-def _press_bksp(screen: str) -> str:
-    if len(screen) == 1:
-        return str(0)
-    return screen[:-1]
 
 
 def _parse_button(button: str) -> Callable[[str], str]:
     button = button.removeprefix("[").removesuffix("]")
     match button:
         case "oct":
-            return _press_oct
+            return lambda screen: format(int(screen), "o")
         case "bksp":
-            return _press_bksp
+            return lambda screen: screen[:-1] or "0"
         case _ if button.startswith("*"):
-            return partial(_press_mult, pressed=button[1:])
+            factor = int(button[1:])
+            return lambda screen: str(int(screen) * factor)
         case _ if button.startswith("/"):
-            return partial(_press_div, pressed=button[1:])
+            factor = int(button[1:])
+            return lambda screen: str(int(screen) // factor)
         case _ if "->" in button:
             old, new = button.split("->", maxsplit=1)
-            return partial(_press_replace, pressed=(old, new))
-        case _ if button.isdecimal():
-            return partial(_press_normal, pressed=button)
+            return lambda screen: screen.replace(old, new)
         case _:
-            raise ValueError(f"unknown button: {button}")
+            return lambda screen: button if screen == "0" else screen + button
 
 
 def _reachable_screens_sum(
@@ -60,24 +31,19 @@ def _reachable_screens_sum(
 ) -> int:
     pressed_count = 0
     reached_screens = {"0"}
-    new_screens = {"0"}
+    new_screens = ["0"]
     while len(new_screens) > 0 and (max_presses is None or pressed_count < max_presses):
         pressed_count += 1
-        screens_next: set[str] = set()
+        screens_next: list[str] = []
         for screen in new_screens:
             for button_press in buttons:
                 result_screen = button_press(screen)
-                # if (
-                #     max_screen_size is None or len(result_screen) <= max_screen_size
-                # ) and result_screen not in reached_screens:
-                #     reached_screens.add(result_screen)
-                #     screens_next.add(result_screen)
-                if result_screen in reached_screens:
-                    continue
                 if max_screen_size is not None and len(result_screen) > max_screen_size:
                     continue
+                if result_screen in reached_screens:
+                    continue
                 reached_screens.add(result_screen)
-                screens_next.add(result_screen)
+                screens_next.append(result_screen)
         new_screens = screens_next
     return sum({int(s) for s in reached_screens})
 
