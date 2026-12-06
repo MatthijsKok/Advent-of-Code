@@ -1,6 +1,7 @@
 import time
 from collections.abc import Callable
 from functools import partial
+from itertools import product
 from pathlib import Path
 
 input_file = Path(__file__).parent / "input.txt"
@@ -61,14 +62,11 @@ def solve_part1(program: str) -> int:
     parsed_buttons = [_parse_button(b) for b in program.split()]
     # print(parsed_buttons)
     reachable_numbers: set[int] = set()
-    for p1 in parsed_buttons:
-        for p2 in parsed_buttons:
-            for p3 in parsed_buttons:
-                screen = "0"
-                screen = p1(screen)
-                screen = p2(screen)
-                screen = p3(screen)
-                reachable_numbers.add(int(screen))
+    for button_combination in product(parsed_buttons, repeat=3):
+        screen = "0"
+        for button_press in button_combination:
+            screen = button_press(screen)
+        reachable_numbers.add(int(screen))
     return sum(reachable_numbers)
 
 
