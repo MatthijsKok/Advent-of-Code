@@ -6,11 +6,6 @@ from enum import StrEnum
 from pathlib import Path
 from typing import ClassVar
 
-input_file = Path(__file__).parent / "input.txt"
-input_str = input_file.read_text()
-
-t1 = time.perf_counter_ns()
-
 
 class FactKind(StrEnum):
     Location = "location"
@@ -71,6 +66,7 @@ def _parse_between_fact(line: str) -> BetweenFact:
 def _parse_input(input_text: str) -> list[Fact]:
     facts = []
     for line in input_text.splitlines():
+        line = line.strip()
         if " is between " in line:
             facts.append(_parse_between_fact(line))
         elif " from " in line:
@@ -84,6 +80,7 @@ def _parse_input(input_text: str) -> list[Fact]:
 
 def _find_location(facts_lookup: Mapping[str, list[Fact]], id: str) -> tuple[int, int]:
     id_facts = facts_lookup[id]
+    print(f"finding location for {id=} | {id_facts}")
     for f in id_facts:
         if f.kind == FactKind.Location:
             assert isinstance(f, LocationFact)
@@ -127,16 +124,38 @@ def solve_part1(program: str) -> tuple[int, int]:
     return _find_location(facts_lookup, "SHOVEL")
 
 
-def solve_part2(program: str) -> int:
-    return 0
+def solve_part2(program: str) -> tuple[int, int]:
+    facts = _parse_input(program)
+    # for f in facts[:10]:
+    #     print(f)
+
+    facts_lookup: dict[str, list[Fact]] = defaultdict(list)
+    for fact in facts:
+        facts_lookup[fact.id].append(fact)
+
+    return _find_location(facts_lookup, "X")
+
+    # X is between RWGT and DTMV
+    # WF is between BDBQM and RWGT
+    # JBSRH is between NVN and BDBQM
 
 
-part01 = solve_part1(input_str)
-part02 = solve_part2(input_str)
+def main() -> None:
+    input_file = Path(__file__).parent / "input.txt"
+    input_str = input_file.read_text()
 
-t2 = time.perf_counter_ns()
+    t1 = time.perf_counter_ns()
 
-print(f"Part 1: {part01[0]},{part01[1]}")
-print(f"Part 2: {part02}")
+    part01 = solve_part1(input_str)
+    part02 = solve_part2(input_str)
 
-print(f"Time: {(t2 - t1) / 1_000_000:.3f}ms")
+    t2 = time.perf_counter_ns()
+
+    print(f"Part 1: {part01[0]},{part01[1]}")
+    print(f"Part 2: {part02[0]},{part02[1]}")
+
+    print(f"Time: {(t2 - t1) / 1_000_000:.3f}ms")
+
+
+if __name__ == "__main__":
+    main()

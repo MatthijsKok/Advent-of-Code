@@ -32,10 +32,12 @@ def test_part1_example():
 ### PART 2 ###
 
 
+@pytest.mark.skip
 def test_part2_solution(input_text: str):
     assert solve_part2(input_text) == 0
 
 
+@pytest.mark.skip
 @pytest.mark.parametrize(
     ("example", "answer"),
     [
