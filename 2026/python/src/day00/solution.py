@@ -1,17 +1,12 @@
 import time
 from pathlib import Path
 
-input_file = Path(__file__).parent / "input.txt"
-input_str = input_file.read_text()
 
-t1 = time.perf_counter_ns()
-
-
-def solve_part1(program: str) -> int:
+def solve_part1(puzzle_input: str) -> int:
     return 0
 
 
-def solve_part2(program: str) -> int:
+def solve_part2(puzzle_input: str) -> int:
     return 0
 
 
