@@ -1,11 +1,6 @@
 import time
 from pathlib import Path
 
-input_file = Path(__file__).parent / "input.txt"
-input_str = input_file.read_text()
-
-t1 = time.perf_counter_ns()
-
 
 def solve_part1(map: str) -> int:
     count = 0
@@ -35,12 +30,22 @@ def solve_part2(map: str) -> int:
     )  # soup funny haha  # fmt: skip
 
 
-part01 = solve_part1(input_str)
-part02 = solve_part2(input_str)
+def main() -> None:
+    input_file = Path(__file__).parent / "input.txt"
+    input_str = input_file.read_text()
 
-t2 = time.perf_counter_ns()
+    t1 = time.perf_counter_ns()
 
-print(f"Part 1: {part01}")
-print(f"Part 2: {part02}")
+    part01: int = solve_part1(input_str)
+    part02 = solve_part2(input_str)
 
-print(f"Time: {(t2 - t1) / 1_000_000:.3f}ms")
+    t2 = time.perf_counter_ns()
+
+    print(f"Part 1: {part01}")
+    print(f"Part 2: {part02}")
+
+    print(f"Time: {(t2 - t1) / 1_000_000:.3f}ms")
+
+
+if __name__ == "__main__":
+    main()
