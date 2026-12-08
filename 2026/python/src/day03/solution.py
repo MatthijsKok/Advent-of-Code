@@ -1,33 +1,57 @@
+import re
 import time
+from itertools import combinations, groupby
 from pathlib import Path
 
+TREE_CHAR = re.compile("#")
 
-def solve_part1(map: str) -> int:
+
+def _parse_input(input_text: str) -> list[tuple[int, int]]:
+    return [
+        (r, c)
+        for r, row in enumerate(input_text.split())
+        for c, cell in enumerate(row)
+        if cell == "#"
+    ]
+    # grid_dimension_size = input_text.index("\n")
+    # stride = grid_dimension_size + 1  # account for the newline character
+    # tree_iter = TREE_CHAR.finditer(input_text)
+    # return [divmod(tree_match.start(), stride) for tree_match in tree_iter]
+
+
+def solve_part1(puzzle_input: str) -> int:
+    trees_list = _parse_input(puzzle_input)
+    # print(trees)
+    trees_set = set(trees_list)
+
     count = 0
-    map_rows: list[str] = map.split()
-    map_dim_size = len(map_rows[0])
-    for row_idx in range(map_dim_size):
-        for point_idx in range(map_dim_size):
-            if map_rows[row_idx][point_idx] != "#":
-                continue
-            for i in range(1, map_dim_size - max(row_idx, point_idx)):
-                if map_rows[row_idx][point_idx + i] != "#":
-                    continue
-                if map_rows[row_idx + i][point_idx] != "#":
-                    continue
-                if map_rows[row_idx + i][point_idx + i] != "#":
-                    continue
+    for x1, row_trees in groupby(trees_list, key=lambda t: t[0]):
+        row_trees_cols = (col for _row, col in row_trees)
+        for y1, y2 in combinations(row_trees_cols, 2):
+            x2 = x1 + (y2 - y1)
+            tree3 = (x2, y1)
+            tree4 = (x2, y2)
+            if tree3 in trees_set and tree4 in trees_set:
                 count += 1
     return count
 
 
-def solve_part2(map: str) -> int:
-    r: list[str] = map.split()
-    n = len(r)
-    return sum(
-        1 for x in range(n) for y in range(n) for i in range(1, n - max(x, y)) for j in range(i)
-        if "#" == r[x + i][y + i - j] == r[x][y + j] == r[x + j][y + i] == r[x + i - j][y]
-    )  # soup funny haha  # fmt: skip
+def solve_part2(puzzle_input: str) -> int:
+    trees_list = _parse_input(puzzle_input)
+    # print(trees)
+    trees_set = set(trees_list)
+
+    count = 0
+    for (x1, y1), (x2, y2) in combinations(trees_list, 2):
+        dy = y2 - y1
+        if dy <= 0:
+            continue
+        dx = x2 - x1
+        tree3 = (x1 + dy, y1 - dx)
+        tree4 = (x2 + dy, y2 - dx)
+        if tree3 in trees_set and tree4 in trees_set:
+            count += 1
+    return count
 
 
 def main() -> None:
@@ -36,7 +60,7 @@ def main() -> None:
 
     t1 = time.perf_counter_ns()
 
-    part01: int = solve_part1(input_str)
+    part01 = solve_part1(input_str)
     part02 = solve_part2(input_str)
 
     t2 = time.perf_counter_ns()
