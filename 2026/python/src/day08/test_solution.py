@@ -28,15 +28,11 @@ def test_part1_example():
 
 
 def test_part2_solution(input_text: str):
-    assert solve_part2(input_text) == 0
+    assert solve_part2(input_text) == "mbqpqvgmbhpwqvgm"
 
 
-@pytest.mark.parametrize(
-    ("example", "answer"),
-    [
-        ("abc", 0),
-        ("xyz", 0),
-    ],
-)
-def test_part2_examples(example, answer):
-    assert solve_part2(example) == answer
+def test_part2_example():
+    example = """Seed: abcde
+    Password start: 60
+    Password length: 8"""
+    assert solve_part2(example) == "edebcaac"

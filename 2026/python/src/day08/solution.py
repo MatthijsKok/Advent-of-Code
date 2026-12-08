@@ -1,3 +1,4 @@
+import math
 import time
 from pathlib import Path
 
@@ -24,8 +25,28 @@ def solve_part1(program: str) -> str:
     return phrase[start_idx:stop_idx]
 
 
-def solve_part2(program: str) -> int:
-    return 0
+def _letter_at(seed: str, index: int) -> str:
+    while index >= len(seed):
+        past_seed = index - len(seed)
+        cur = (math.isqrt(1 + 8 * past_seed) - 1) // 2
+        offset = past_seed - cur * (cur + 1) // 2
+        index = 2 * cur - offset
+
+    return seed[index]
+
+
+def solve_part2(program: str) -> str:
+    seed, start, length = _parse_input(program)
+    # part 2 special
+    start += 100000000000000
+
+    start_idx = start - 1
+    stop_idx = start_idx + length
+
+    result = ""
+    for i in range(start_idx, stop_idx):
+        result += _letter_at(seed, i)
+    return result
 
 
 def main() -> None:
