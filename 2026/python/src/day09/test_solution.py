@@ -131,9 +131,8 @@ def test_part1_board_print_time_large(board_large_deduced):
 ### PART 2 ###
 
 
-@pytest.mark.skip
 def test_part2_solution(input_text: str):
-    assert solve_part2(input_text) == 0
+    assert solve_part2(input_text) == 8759181379
 
 
 @pytest.mark.skip

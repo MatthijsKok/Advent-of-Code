@@ -13,23 +13,38 @@ def _is_tile(value: str) -> TypeIs[Tile]:
     return value in ("#", ".", "|", "-", "F", "7", "L", "J")
 
 
-def deduce_traces(board: Board) -> Board:
-    dx_up = (-1, 0)
-    dx_down = (1, 0)
-    dx_left = (0, -1)
-    dx_right = (0, 1)
-    dx_directions: list[Coordinate] = [dx_up, dx_down, dx_left, dx_right]
+DX_UP = (-1, 0)
+DX_DOWN = (1, 0)
+DX_LEFT = (0, -1)
+DX_RIGHT = (0, 1)
+DX_DIRECTIONS: list[Coordinate] = [DX_UP, DX_DOWN, DX_LEFT, DX_RIGHT]
 
-    tile_openings: dict[Tile, list[Coordinate]] = {
-        "#": [],
-        ".": [dx_up, dx_down, dx_left, dx_right],
-        "|": [dx_up, dx_down],
-        "-": [dx_left, dx_right],
-        "F": [dx_down, dx_right],
-        "7": [dx_down, dx_left],
-        "L": [dx_up, dx_right],
-        "J": [dx_up, dx_left],
-    }
+TILE_OPENINGS: dict[Tile, list[Coordinate]] = {
+    "#": [],
+    ".": [DX_UP, DX_DOWN, DX_LEFT, DX_RIGHT],
+    "|": [DX_UP, DX_DOWN],
+    "-": [DX_LEFT, DX_RIGHT],
+    "F": [DX_DOWN, DX_RIGHT],
+    "7": [DX_DOWN, DX_LEFT],
+    "L": [DX_UP, DX_RIGHT],
+    "J": [DX_UP, DX_LEFT],
+}
+
+
+def trace_loop_to_end(
+    board: Board, previous: Coordinate, current: Coordinate
+) -> Coordinate:
+    while board[current] != ".":
+        x, y = current
+        for dx, dy in TILE_OPENINGS[board[current]]:
+            neighbour = (x + dx, y + dy)
+            if neighbour != previous:
+                previous, current = current, neighbour
+                break
+    return current
+
+
+def deduce_traces(board: Board, *, single_loop: bool = False) -> Board:
 
     alive_coords: set[Coordinate] = {
         coord for coord, tile in board.items() if tile == "."
@@ -37,10 +52,11 @@ def deduce_traces(board: Board) -> Board:
     while alive_coords:
         candidate = alive_coords.pop()
         x, y = candidate
-        possible_tiles: set[Tile] = set(tile_openings) - {"#", "."}
+        possible_tiles: set[Tile] = set(TILE_OPENINGS) - {"#", "."}
         damaged_neighbour_coords = []
+        open_neighbour: Coordinate | None = None
 
-        for dx_direction in dx_directions:
+        for dx_direction in DX_DIRECTIONS:
             dx, dy = dx_direction
             neighbour_coord = (x + dx, y + dy)
             # edge of the board acts like a wall
@@ -52,15 +68,29 @@ def deduce_traces(board: Board) -> Board:
 
             # need the neighbour to have this opening
             opposite_direction = (-dx, -dy)
-            neighbour_openings = tile_openings[neighbour_tile]
+            neighbour_openings = TILE_OPENINGS[neighbour_tile]
             is_neighbour_open_to_us = opposite_direction in neighbour_openings
+            if is_neighbour_open_to_us:
+                open_neighbour = neighbour_coord
 
             possible_tiles_new: set[Tile] = set()
             for tile in possible_tiles:
-                are_we_open_to_neighbour = dx_direction in tile_openings[tile]
-
+                are_we_open_to_neighbour = dx_direction in TILE_OPENINGS[tile]
                 if are_we_open_to_neighbour == is_neighbour_open_to_us:
                     # for "both open" AND for "both closed"
+                    possible_tiles_new.add(tile)
+            possible_tiles = possible_tiles_new
+
+        if single_loop and open_neighbour is not None and len(possible_tiles) > 1:
+            loop_end_coord = trace_loop_to_end(board, candidate, open_neighbour)
+            end_x, end_y = loop_end_coord
+            dx_direction_to_loop_end = (end_x - x, end_y - y)
+            possible_tiles_new: set[Tile] = set()
+            for tile in possible_tiles:
+                are_we_open_to_loop_end = (
+                    dx_direction_to_loop_end in TILE_OPENINGS[tile]
+                )
+                if not are_we_open_to_loop_end:
                     possible_tiles_new.add(tile)
             possible_tiles = possible_tiles_new
 
@@ -114,7 +144,10 @@ def solve_part1(puzzle_input: str) -> int:
 
 
 def solve_part2(puzzle_input: str) -> int:
-    return 0
+    board = _parse_board(puzzle_input)
+    while "." in board.values():
+        board = deduce_traces(board, single_loop=True)
+    return board_print_time(board)
 
 
 def main() -> None:
