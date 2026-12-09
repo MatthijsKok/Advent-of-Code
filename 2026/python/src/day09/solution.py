@@ -35,15 +35,10 @@ def deduce_traces(board: Board) -> Board:
         coord for coord, tile in board.items() if tile == "."
     }
     while alive_coords:
-        print("=" * 80)
-        print("deduce_traces...")
-        print(f"{sorted(alive_coords)=}")
-        print("BOARD")
-        print(_serialize_board(board))
         candidate = alive_coords.pop()
         x, y = candidate
         possible_tiles: set[Tile] = set(tile_openings) - {"#", "."}
-        # damaged_neighbour_coords = []
+        damaged_neighbour_coords = []
 
         for dx_direction in dx_directions:
             dx, dy = dx_direction
@@ -52,7 +47,7 @@ def deduce_traces(board: Board) -> Board:
             neighbour_tile: Tile = board.get(neighbour_coord, "#")
 
             if neighbour_tile == ".":
-                # damaged_neighbour_coords.append(neighbour_coord)
+                damaged_neighbour_coords.append(neighbour_coord)
                 continue
 
             # need the neighbour to have this opening
@@ -72,28 +67,23 @@ def deduce_traces(board: Board) -> Board:
         if len(possible_tiles) != 1:
             # we can't know this tile yet
             continue
-
         board[candidate] = possible_tiles.pop()
-
-        # smart way, but maybe broken?
-        # alive_coords.update(damaged_neighbour_coords)
-
-        # dumb way
-        neighbour_coords: list[Coordinate] = [
-            (x + dx, y + dy) for dx, dy in dx_directions
-        ]
-        for neighbour_coord in neighbour_coords:
-            neighbour_tile: Tile | None = board.get(neighbour_coord)
-            # if neighbour_tile is not None and neighbour_tile == ".":
-            #     alive_coords.add(neighbour_coord)
-            if neighbour_tile == ".":
-                alive_coords.add(neighbour_coord)
-
+        alive_coords.update(damaged_neighbour_coords)
     return board
 
 
 def board_print_time(board: Board) -> int:
-    raise NotImplementedError
+    print_time: dict[Tile, int] = {
+        "#": 0,
+        ".": 0,
+        "|": 2,
+        "-": 3,
+        "F": 5,
+        "7": 7,
+        "L": 11,
+        "J": 13,
+    }
+    return sum(print_time[tile] * (1 + x + y * 1000) for (x, y), tile in board.items())
 
 
 def _parse_board(puzzle_input: str) -> Board:
@@ -109,7 +99,6 @@ def _parse_board(puzzle_input: str) -> Board:
 def _serialize_board(board: Board) -> str:
     result = ""
     board_items = sorted(board.items())
-    # print(board_items)
     for coord, tile in board_items:
         x, y = coord
         if y == 0 and x != 0:
@@ -119,7 +108,9 @@ def _serialize_board(board: Board) -> str:
 
 
 def solve_part1(puzzle_input: str) -> int:
-    return 0
+    board = _parse_board(puzzle_input)
+    board = deduce_traces(board)
+    return board_print_time(board)
 
 
 def solve_part2(puzzle_input: str) -> int:

@@ -21,7 +21,7 @@ def input_text() -> str:
 
 
 def test_part1_solution(input_text: str):
-    assert solve_part1(input_text) == 0
+    assert solve_part1(input_text) == 7917708420
 
 
 @pytest.fixture
@@ -116,17 +116,14 @@ def test_part1_deduce_trace_large(board_large, board_large_deduced):
     assert deduce_traces(board_large) == board_large_deduced
 
 
-@pytest.mark.skip
 def test_part1_board_print_time_example(board_example_deduced):
     assert board_print_time(board_example_deduced) == 290521
 
 
-@pytest.mark.skip
 def test_part1_board_print_time_tiny(board_tiny_deduced):
     assert board_print_time(board_tiny_deduced) == 50104
 
 
-@pytest.mark.skip
 def test_part1_board_print_time_large(board_large_deduced):
     assert board_print_time(board_large_deduced) == 1853455
 
