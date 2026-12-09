@@ -2,7 +2,14 @@ from pathlib import Path
 
 import pytest
 
-from .solution import board_print_time, deduce_traces, solve_part1, solve_part2
+from .solution import (
+    Board,
+    _parse_board,
+    board_print_time,
+    deduce_traces,
+    solve_part1,
+    solve_part2,
+)
 
 
 @pytest.fixture(scope="module")
@@ -17,8 +24,9 @@ def test_part1_solution(input_text: str):
     assert solve_part1(input_text) == 0
 
 
-def test_part1_deduce_trace_example():
-    board = """
+@pytest.fixture
+def board_example() -> Board:
+    board_text = """
     ...#..
     ......
     F...F.
@@ -26,7 +34,12 @@ def test_part1_deduce_trace_example():
     ......
     ...#..
     """
-    board_deduced = """
+    return _parse_board(board_text)
+
+
+@pytest.fixture
+def board_example_deduced() -> Board:
+    board_text = """
     F-7#F7
     L.....
     F..JF.
@@ -34,7 +47,11 @@ def test_part1_deduce_trace_example():
     F.....
     L-J#LJ
     """
-    assert deduce_traces(board) == board_deduced
+    return _parse_board(board_text)
+
+
+def test_part1_deduce_trace_example(board_example, board_example_deduced):
+    assert deduce_traces(board_example) == board_example_deduced
 
 
 def test_part1_deduce_trace_tiny():
