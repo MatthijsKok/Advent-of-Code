@@ -72,27 +72,19 @@ def deduce_traces(board: Board, *, single_loop: bool = False) -> Board:
             is_neighbour_open_to_us = opposite_direction in neighbour_openings
             if is_neighbour_open_to_us:
                 open_neighbour = neighbour_coord
-
-            possible_tiles_new: set[Tile] = set()
-            for tile in possible_tiles:
-                are_we_open_to_neighbour = dx_direction in TILE_OPENINGS[tile]
-                if are_we_open_to_neighbour == is_neighbour_open_to_us:
-                    # for "both open" AND for "both closed"
-                    possible_tiles_new.add(tile)
-            possible_tiles = possible_tiles_new
+            possible_tiles = {
+                tile
+                for tile in possible_tiles
+                if (dx_direction in TILE_OPENINGS[tile]) == is_neighbour_open_to_us
+            }
 
         if single_loop and open_neighbour is not None and len(possible_tiles) > 1:
-            loop_end_coord = trace_loop_to_end(board, candidate, open_neighbour)
-            end_x, end_y = loop_end_coord
-            dx_direction_to_loop_end = (end_x - x, end_y - y)
-            possible_tiles_new: set[Tile] = set()
-            for tile in possible_tiles:
-                are_we_open_to_loop_end = (
-                    dx_direction_to_loop_end in TILE_OPENINGS[tile]
-                )
-                if not are_we_open_to_loop_end:
-                    possible_tiles_new.add(tile)
-            possible_tiles = possible_tiles_new
+            end_x, end_y = trace_loop_to_end(board, candidate, open_neighbour)
+            possible_tiles = {
+                tile
+                for tile in possible_tiles
+                if (end_x - x, end_y - y) not in TILE_OPENINGS[tile]
+            }
 
         if len(possible_tiles) != 1:
             # we can't know this tile yet
