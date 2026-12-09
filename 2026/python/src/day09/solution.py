@@ -1,7 +1,7 @@
 import time
 from collections.abc import MutableMapping
 from pathlib import Path
-from typing import Literal, TypeIs, assert_never
+from typing import Literal, TypeIs
 
 type Tile = Literal["#", ".", "|", "-", "F", "7", "L", "J"]
 type Direction = Literal["up", "down", "left", "right"]
@@ -13,141 +13,81 @@ def _is_tile(value: str) -> TypeIs[Tile]:
     return value in ("#", ".", "|", "-", "F", "7", "L", "J")
 
 
-def _can_connect_to(board: Board, coord: Coordinate, direction: Direction) -> bool:
-    tile: Tile = board[coord]
-    # debug
-    if tile != ".":
-        raise ValueError(
-            "Why are you calling `_can_connect_to()` for a tile that is not a damaged trace ('.')"
-        )
-
-    x, y = coord
-    neighbour_tile: Tile | None
-    match direction:
-        case "up":
-            neighbour_tile = board.get((x - 1, y))
-        case "down":
-            neighbour_tile = board.get((x + 1, y))
-        case "left":
-            neighbour_tile = board.get((x, y - 1))
-        case "right":
-            neighbour_tile = board.get((x, y + 1))
-        case _:
-            assert_never(direction)
-    if neighbour_tile is None:
-        # edge tiles
-        return False
-    match neighbour_tile:
-        case "#":
-            return False
-        # case ".":
-        #     # TODO !!! idk yet
-        #     raise NotImplementedError
-        case "|" if direction == "left" or direction == "right":
-            return False
-        case "-" if direction == "up" or direction == "down":
-            return False
-        # perhaps put "if"s inside case blocks?
-        case "F" if direction == "down" or direction == "right":
-            return False
-        case "7" if direction == "down" or direction == "left":
-            return False
-        case "L" if direction == "up" or direction == "right":
-            return False
-        case "J" if direction == "up" or direction == "left":
-            return False
-        case _:
-            return True
-
-
 def deduce_traces(board: Board) -> Board:
-    # _can_connect_to((0, 0), "left")
+    dx_up = (-1, 0)
+    dx_down = (1, 0)
+    dx_left = (0, -1)
+    dx_right = (0, 1)
+    dx_directions: list[Coordinate] = [dx_up, dx_down, dx_left, dx_right]
 
-    # idea
-    # 1. put all coords in "alive" set
-    # 2. while loop through set
-    # 3. handle coord
-    #       - remove tile from "alive" set
-    #       - check neighbours
-    #       - find if the tile can become something
-    #       - if transform tile, mark all neighbours as alive
-    #
+    tile_openings: dict[Tile, list[Coordinate]] = {
+        "#": [],
+        ".": [dx_up, dx_down, dx_left, dx_right],
+        "|": [dx_up, dx_down],
+        "-": [dx_left, dx_right],
+        "F": [dx_down, dx_right],
+        "7": [dx_down, dx_left],
+        "L": [dx_up, dx_right],
+        "J": [dx_up, dx_left],
+    }
 
-    alive_coords: set[Coordinate] = {c for c, t in board.items() if t == "."}
+    alive_coords: set[Coordinate] = {
+        coord for coord, tile in board.items() if tile == "."
+    }
     while alive_coords:
         print("=" * 80)
         print("deduce_traces...")
         print(f"{sorted(alive_coords)=}")
         print("BOARD")
         print(_serialize_board(board))
-        print()
-        # print()
-        # print()
-        # print()
-
         candidate = alive_coords.pop()
-        c_x, c_y = candidate
-        neighbour_coords: list[Coordinate] = [
-            (c_x - 1, c_y),
-            (c_x + 1, c_y),
-            (c_x, c_y - 1),
-            (c_x, c_y + 1),
-        ]
+        x, y = candidate
+        possible_tiles: set[Tile] = set(tile_openings) - {"#", "."}
+        # damaged_neighbour_coords = []
 
-        cc_up = _can_connect_to(board, candidate, "up")
-        cc_down = _can_connect_to(board, candidate, "down")
-        cc_left = _can_connect_to(board, candidate, "left")
-        cc_right = _can_connect_to(board, candidate, "right")
+        for dx_direction in dx_directions:
+            dx, dy = dx_direction
+            neighbour_coord = (x + dx, y + dy)
+            # edge of the board acts like a wall
+            neighbour_tile: Tile = board.get(neighbour_coord, "#")
 
-        # if sum(1 for n in [cc_up, cc_down, cc_left, cc_right] if n) != 2:
-        #     continue
-        cc_neighbours = [cc_up, cc_down, cc_left, cc_right]
-        cc_n_count = sum(1 for n in cc_neighbours if n)
-        if cc_n_count > 2:
+            if neighbour_tile == ".":
+                # damaged_neighbour_coords.append(neighbour_coord)
+                continue
+
+            # need the neighbour to have this opening
+            opposite_direction = (-dx, -dy)
+            neighbour_openings = tile_openings[neighbour_tile]
+            is_neighbour_open_to_us = opposite_direction in neighbour_openings
+
+            possible_tiles_new: set[Tile] = set()
+            for tile in possible_tiles:
+                are_we_open_to_neighbour = dx_direction in tile_openings[tile]
+
+                if are_we_open_to_neighbour == is_neighbour_open_to_us:
+                    # for "both open" AND for "both closed"
+                    possible_tiles_new.add(tile)
+            possible_tiles = possible_tiles_new
+
+        if len(possible_tiles) != 1:
+            # we can't know this tile yet
             continue
-        # TODOOOOO
-        # hmmmm maybe we _do_ have to do something with cc_n_count == 1 ?
 
-        # TODO don't wake up ALL 4 neighbours, but depending on open directions
+        board[candidate] = possible_tiles.pop()
+
+        # smart way, but maybe broken?
+        # alive_coords.update(damaged_neighbour_coords)
+
+        # dumb way
+        neighbour_coords: list[Coordinate] = [
+            (x + dx, y + dy) for dx, dy in dx_directions
+        ]
         for neighbour_coord in neighbour_coords:
             neighbour_tile: Tile | None = board.get(neighbour_coord)
             # if neighbour_tile is not None and neighbour_tile == ".":
             #     alive_coords.add(neighbour_coord)
             if neighbour_tile == ".":
                 alive_coords.add(neighbour_coord)
-        # alive_coords.add((c_x - 1, c_y))
-        # alive_coords.add((c_x + 1, c_y))
-        # alive_coords.add((c_x, c_y - 1))
-        # alive_coords.add((c_x, c_y + 1))
-
-        if cc_up and cc_down:
-            if cc_left or cc_right:
-                # debug
-                raise ValueError("sum ting wong")
-            board[candidate] = "|"
-            # perhaps extract to singular if blocks above this?
-            # alive_coords.add((c_x - 1, c_y))
-            # alive_coords.add((c_x + 1, c_y))
-        elif cc_left and cc_right:
-            if cc_up or cc_down:
-                # debug
-                raise ValueError("sum ting wong")
-            board[candidate] = "-"
-            # alive_coords.add((c_x, c_y - 1))
-            # alive_coords.add((c_x, c_y + 1))
-        elif cc_down and cc_right:
-            board[candidate] = "F"
-            # alive_coords.add((c_x + 1, c_y))
-            # alive_coords.add((c_x, c_y + 1))
-        elif cc_down and cc_left:
-            board[candidate] = "7"
-        elif cc_up and cc_right:
-            board[candidate] = "L"
-        elif cc_up and cc_left:
-            board[candidate] = "J"
-        else:
-            print(f"{candidate=} | {cc_up=} | {cc_down=} | {cc_left=} | {cc_right=}")
-            raise ValueError(" idk man ")
 
     return board
 

@@ -50,7 +50,6 @@ def board_example_deduced() -> Board:
     return _parse_board(board_text)
 
 
-# @pytest.mark.skip
 def test_part1_deduce_trace_example(board_example, board_example_deduced):
     assert deduce_traces(board_example) == board_example_deduced
 
@@ -113,7 +112,6 @@ def board_large_deduced() -> Board:
     return _parse_board(board_text)
 
 
-@pytest.mark.skip
 def test_part1_deduce_trace_large(board_large, board_large_deduced):
     assert deduce_traces(board_large) == board_large_deduced
 
