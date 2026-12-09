@@ -1,0 +1,134 @@
+from pathlib import Path
+
+import pytest
+
+from .solution import board_print_time, deduce_traces, solve_part1, solve_part2
+
+
+@pytest.fixture(scope="module")
+def input_text() -> str:
+    return Path(__file__).parent.joinpath("input.txt").read_text()
+
+
+### PART 1 ###
+
+
+def test_part1_solution(input_text: str):
+    assert solve_part1(input_text) == 0
+
+
+def test_part1_deduce_trace_example():
+    board = """
+    ...#..
+    ......
+    F...F.
+    L..7..
+    ......
+    ...#..
+    """
+    board_deduced = """
+    F-7#F7
+    L.....
+    F..JF.
+    L..7..
+    F.....
+    L-J#LJ
+    """
+    assert deduce_traces(board) == board_deduced
+
+
+def test_part1_deduce_trace_tiny():
+    board = """
+    ...
+    .#.
+    ...
+    """
+    board_deduced = """
+    F-7
+    |#|
+    L-J
+    """
+    assert deduce_traces(board) == board_deduced
+
+
+def test_part1_deduce_trace_large():
+    board = """
+    ..........
+    .|.F..|...
+    ..|....-..
+    ...L.F-..J
+    L...#...-.
+    .....-...|
+    ..7#L..|..
+    |.........
+    ..||..-.-.
+    ..........
+    """
+    board_deduced = """
+    F7F-.....7
+    |||F..|L..
+    ..||FJL-..
+    ...LJF-..J
+    L..7#L..-7
+    F..JF-.F7|
+    |F7#L..|||
+    |||F...JLJ
+    ||||..---7
+    LJLJL----J
+    """
+    assert deduce_traces(board) == board_deduced
+
+
+def test_part1_board_print_time_example():
+    board_deduced = """
+    F-7#F7
+    L.....
+    F..JF.
+    L..7..
+    F.....
+    L-J#LJ
+    """
+    assert board_print_time(board_deduced) == 290521
+
+
+def test_part1_board_print_time_tiny():
+    board_deduced = """
+    F-7
+    |#|
+    L-J
+    """
+    assert board_print_time(board_deduced) == 50104
+
+
+def test_part1_board_print_time_large():
+    board_deduced = """
+    F7F-.....7
+    |||F..|L..
+    ..||FJL-..
+    ...LJF-..J
+    L..7#L..-7
+    F..JF-.F7|
+    |F7#L..|||
+    |||F...JLJ
+    ||||..---7
+    LJLJL----J
+    """
+    assert board_print_time(board_deduced) == 1853455
+
+
+### PART 2 ###
+
+
+def test_part2_solution(input_text: str):
+    assert solve_part2(input_text) == 0
+
+
+@pytest.mark.parametrize(
+    ("example", "answer"),
+    [
+        ("abc", 0),
+        ("xyz", 0),
+    ],
+)
+def test_part2_examples(example, answer):
+    assert solve_part2(example) == answer
